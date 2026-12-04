@@ -2,6 +2,9 @@
 
 An experimental AI-powered tomato yield estimation application that uses computer vision and machine learning to analyse tomato plant group photographs.
 
+Live Demo:
+https://yieldvision.streamlit.app/
+
 ## Project Overview
 
 This project explores the use of deep learning-based image feature extraction and machine learning regression to estimate the average recorded yield per plant from tomato group photographs.
