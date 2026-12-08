@@ -143,6 +143,8 @@ if "monitoring_log" not in st.session_state:
     st.session_state.monitoring_log = []
 if "weather_cache" not in st.session_state:
     st.session_state.weather_cache = None
+if "last_batch_results" not in st.session_state:
+    st.session_state.last_batch_results = []
 
 # Sidebar
 with st.sidebar:
@@ -272,11 +274,37 @@ with tab_analyse:
                 })
                 progress.progress((idx + 1) / len(uploaded_files), text=f"Analysed {idx + 1} of {len(uploaded_files)} photographs")
             st.session_state.monitoring_log.extend(new_rows)
+            st.session_state.last_batch_results = new_rows
             progress.empty()
             st.success(f"Successfully analysed {len(new_rows)} photograph(s). Your monitoring timeline has been updated.")
-            st.rerun()
         except Exception as exc:
             st.error(f"Image analysis failed: {exc}")
+
+    # Keep the most recent predictions visible on this page after analysis.
+    if st.session_state.last_batch_results:
+        st.markdown("### Latest yield predictions")
+        st.caption("These are the model's image-based estimates for the photographs just analysed.")
+        batch_results = pd.DataFrame(st.session_state.last_batch_results)
+        result_cols = st.columns(min(3, len(batch_results)))
+        for idx, row in batch_results.iterrows():
+            with result_cols[idx % len(result_cols)]:
+                st.metric(
+                    label=row["Image"],
+                    value=f'{row["Estimated yield"]:.2f}',
+                    help="Estimated average recorded yield per plant, in the dataset's recorded yield units.",
+                )
+        st.dataframe(
+            batch_results[["Capture date", "Batch", "Image", "Estimated yield"]],
+            use_container_width=True,
+            hide_index=True,
+        )
+        st.download_button(
+            "↓ Download latest predictions (CSV)",
+            batch_results.to_csv(index=False).encode("utf-8"),
+            "yieldvision_latest_predictions.csv",
+            "text/csv",
+            key="download_latest_predictions",
+        )
     st.info("Interpretation note: the model estimates average recorded yield per plant from a group photograph. It does not count blossoms, identify individual plants, or measure fruit weight directly.")
 
 with tab_trends:
