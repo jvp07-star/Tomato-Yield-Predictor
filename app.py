@@ -345,6 +345,19 @@ with tab_trends:
         else:
             st.info("Add observations on at least three different dates to calculate a descriptive trend line. Keep camera position and image conditions as consistent as possible.")
         st.dataframe(daily, use_container_width=True, hide_index=True)
+
+        st.markdown("### Export complete monitoring timeline")
+        st.caption("Download every observation currently recorded in this session, including all analysed photographs and their dates, plot labels and yield estimates.")
+        timeline_csv = log.sort_values("Capture date").to_csv(index=False).encode("utf-8-sig")
+        st.download_button(
+            "↓ Download entire timeline (CSV)",
+            timeline_csv,
+            "yieldvision_entire_monitoring_timeline.csv",
+            "text/csv",
+            key="download_entire_timeline",
+            use_container_width=True,
+        )
+
         if st.button("Clear this session's monitoring history"):
             st.session_state.monitoring_log = []
             st.rerun()
