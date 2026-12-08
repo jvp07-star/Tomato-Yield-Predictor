@@ -277,6 +277,9 @@ with tab_analyse:
             st.session_state.last_batch_results = new_rows
             progress.empty()
             st.success(f"Successfully analysed {len(new_rows)} photograph(s). Your monitoring timeline has been updated.")
+            # Re-run the whole script so Overview and Yield Timeline rebuild
+            # their dataframes from the newly updated session-state log.
+            st.rerun()
         except Exception as exc:
             st.error(f"Image analysis failed: {exc}")
 
