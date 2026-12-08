@@ -5,3 +5,6 @@ Pillow
 joblib
 scikit-learn
 numpy
+pandas
+plotly
+requests
