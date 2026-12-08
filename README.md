@@ -1,49 +1,57 @@
-# YieldVision- Tomato Yield Predictor
+# YieldVision — Tomato Crop Monitoring & Yield Estimation
 
-An experimental AI-powered tomato yield estimation application that uses computer vision and machine learning to analyse tomato plant group photographs.
+YieldVision is an experimental computer-vision application for monitoring tomato crop photographs and viewing image-based yield estimates over time.
 
-Live Demo:
-https://yieldvision.streamlit.app/
+## Dashboard capabilities
 
-## Project Overview
+- Upload and analyse multiple tomato group photographs in one monitoring session.
+- Record a capture date and optional plot/batch label for each batch.
+- View image-estimate history, daily averages, ranges and descriptive trend charts.
+- Export monitoring observations as CSV.
+- Look up a seven-day weather forecast for an Indian city or district.
+- View temperature, rainfall probability, rainfall totals and wind alongside crop observations.
 
-This project explores the use of deep learning-based image feature extraction and machine learning regression to estimate the average recorded yield per plant from tomato group photographs.
-
-The application allows users to upload a tomato plant photograph and receive an estimated average yield.
-
-## Technology Stack
-
-| Component | Technology |
-|---|---|
-| Programming Language | Python |
-| Deep Learning Framework | PyTorch |
-| Image Feature Extraction | EfficientNet-B0 |
-| Machine Learning | Scikit-learn |
-| Regression Model | Ridge Regression |
-| Web Application | Streamlit |
-| Image Processing | Pillow |
-
-## Model Workflow
-
-1. User uploads a tomato plant group photograph.
-2. EfficientNet-B0 extracts image features.
-3. StandardScaler transforms the extracted features.
-4. Ridge Regression generates a yield estimate.
-5. The application displays the estimated average yield per plant.
-
-## Model Architecture
+## Model pipeline
 
 **EfficientNet-B0 → StandardScaler → Ridge Regression**
 
-The regression model uses 1,280 image features extracted from EfficientNet-B0.
+1. EfficientNet-B0 extracts a 1,280-dimensional visual feature vector from each uploaded group photograph.
+2. The fitted StandardScaler transforms the feature vector.
+3. The fitted Ridge Regression model estimates average recorded yield per plant.
 
-## Running the Application Locally
+The existing regression model is retained; the dashboard does not retrain it.
+
+## Indian weather context
+
+The dashboard retrieves location-level weather forecasts through the Open-Meteo API using the selected Indian city/district. Weather is shown as contextual monitoring information only.
+
+**Important:** The current image model does not take weather variables as inputs. It does not adjust its yield estimate for Indian weather. A genuine weather-conditioned yield model would require aligned historical weather, crop-stage, location and measured harvest records across Indian growing seasons, followed by independent validation.
+
+## Monitoring charts: interpretation
+
+The timeline groups estimates by capture date. The daily mean, min/max range and simple descriptive direction are calculated from uploaded image estimates. These are monitoring indicators, not a validated harvest forecast or confidence interval. Use comparable camera angles, lighting and crop framing when capturing repeat photographs.
+
+## Technology stack
+
+| Component | Technology |
+|---|---|
+| Language | Python |
+| Deep learning | PyTorch, Torchvision |
+| Image feature extractor | EfficientNet-B0 |
+| Regression | Scikit-learn Ridge |
+| Web dashboard | Streamlit |
+| Charts | Plotly |
+| Data handling | Pandas, NumPy |
+| Weather context | Open-Meteo API |
+| Image processing | Pillow |
+
+## Run locally
 
 Clone the repository:
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/tomato-yield-app.git
-cd tomato-yield-app
+git clone https://github.com/jvp07-star/Tomato-Yield-Predictor.git
+cd Tomato-Yield-Predictor
 ```
 
 Install dependencies:
@@ -52,44 +60,24 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-Launch the application:
+Start the dashboard:
 
 ```bash
 streamlit run app.py
 ```
 
-## Deployment
+## Preliminary evaluation and limitations
 
-The application is designed for deployment using Streamlit Community Cloud.
+A preliminary four-group comparison previously produced MAE 18.09, RMSE 19.14 and R² 0.9927. This was a small group-level comparison and is not a confirmed independent generalisation score or a percentage accuracy claim.
 
-1. Connect your GitHub account.
-2. Select this repository.
-3. Select `app.py` as the main file.
-4. Deploy the application.
+The model was trained using group photographs and corresponding average recorded yield labels. It provides experimental group-photo-based estimates; it does not measure an individual plant's yield, count blossoms, or directly weigh fruit. The monitoring history is currently session-based; download the CSV to retain a copy between sessions.
 
-## Evaluation and Limitations
+## Future work
 
-The model has undergone preliminary group-level comparisons using recorded yield data.
+- Persist monitoring records in a database across user sessions.
+- Collect more independent photographs and measured harvest outcomes.
+- Train and validate a weather-conditioned model using Indian regional climate and crop-stage data.
+- Incorporate blossom/fruit detection as a separate, validated module.
+- Add farm-level sensor and irrigation data.
 
-A four-group comparison produced:
-
-- MAE: 18.09 recorded yield units
-- RMSE: 19.14 recorded yield units
-- R²: 0.9927
-
-These are preliminary results from a small group-level evaluation, not a confirmed independent generalisation score. Further validation using independently collected photographs and yield measurements is required.
-
-**Important:** This application provides experimental group-photo-based estimates. It does not measure the yield of an individual plant and should not be treated as a production-ready agricultural forecasting system.
-
-## Future Improvements
-
-- Expand the image dataset across growing conditions and cultivation cycles.
-- Improve independent model validation.
-- Integrate tomato blossom detection.
-- Explore real-time yield estimation.
-- Extend the application with multilingual reporting.
-
----
-
-**Project:** Tomato Yield Prediction  
-**Status:** Experimental Prototype
+**Project status:** Experimental prototype.
